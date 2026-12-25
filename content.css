@@ -12,10 +12,6 @@
     --mabar-fg-hover: #f390b2FF;
     --mabar-bg-hover: #253946FF;
   }
-
-  .marketing-assessments-bar a img {
-    filter: invert(1);
-  }
 }
 
 body.marketing-assessments-bar-enabled {

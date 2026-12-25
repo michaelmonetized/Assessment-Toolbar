@@ -251,7 +251,7 @@
     const countImagesWithoutAltText = countImagesWithoutAlt();
     const barhtml = `<div id="marketing-assessments-bar-container" class="marketing-assessments-bar-container">
       <div class="marketing-assessments-bar">
-        <a href="https://www.spyfu.com/overview/domain?query=${location.hostname}" target="_blank" title="SpyFu"><img src="https://www.spyfu.com/next/raw_assets/favicon/favicon-16x16.png" alt="SpyFu"></a>
+        <a href="https://www.spyfu.com/overview/domain?query=${location.hostname}" target="_blank" title="SpyFu">🕵️</a>
         <a href="https://www.siteliner.com/${location.hostname}" target="_blank" title="SiteLiner">⋯</a>
         <a href="https://search.google.com/test/rich-results?url=${location.hostname}" target="_blank" title="Rich Results">🤑</a>
         <a href="https://validator.schema.org/#url=${location.hostname}" target="_blank" title="Schema Validator">🗂️</a>
