@@ -23,9 +23,28 @@
   ]);
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  const imagesWithoutAltText = document.querySelectorAll('img:not([alt])');
-  const countImagesWithoutAltText = imagesWithoutAltText.length;
   const mabarToggleIconImageSrc = chrome.runtime.getURL('images/icon-16.png');
+
+  function countImagesWithoutAlt() {
+    const images = document.images;
+    let count = 0;
+    for (let i = 0; i < images.length; i++) {
+      if (!images[i].hasAttribute('alt')) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  function toggleImagesWithoutAlt() {
+    const images = document.images;
+    for (let i = 0; i < images.length; i++) {
+      const image = images[i];
+      if (!image.hasAttribute('alt')) {
+        image.classList.toggle('assessment-image-missing-alt');
+      }
+    }
+  }
 
   function collectFixedCandidatesFromStyleSheets() {
     const selectors = [];
@@ -223,12 +242,14 @@
     }
   };
 
-  function mabar_load(){
-    if (document.querySelector('.marketing-assessments-bar-container')) {
-      return;
+  function mabar_load() {
+    const existing = document.getElementById('marketing-assessments-bar-container');
+    if (existing) {
+      return existing;
     }
 
-    const barhtml =`<div class="marketing-assessments-bar-container">
+    const countImagesWithoutAltText = countImagesWithoutAlt();
+    const barhtml = `<div id="marketing-assessments-bar-container" class="marketing-assessments-bar-container">
       <div class="marketing-assessments-bar">
         <a href="https://www.spyfu.com/overview/domain?query=${location.hostname}" target="_blank" title="SpyFu"><img src="https://www.spyfu.com/next/raw_assets/favicon/favicon-16x16.png" alt="SpyFu"></a>
         <a href="https://www.siteliner.com/${location.hostname}" target="_blank" title="SiteLiner">⋯</a>
@@ -246,7 +267,7 @@
         <a href="https://wordcounter.net/website-word-count" target="_blank" title="Word Count">❡</a>
         <button class="mabar-facebook-search" title="Facebook Search">🤳</button>
         <button class="mabar-google-nap-search" title="Google NAP Search">🔍</button>
-        <button class="marketing-assessments-bar-title">${document.title}</button>
+        <button class="marketing-assessments-bar-title"></button>
         <button class="marketing-assessments-bar-images">${countImagesWithoutAltText} imgs missing alt</button>
       </div>
       <button class="marketing-assessments-bar-toggle" title="Toggle Marketing Assessments Bar"><img src="${mabarToggleIconImageSrc}" alt="Toggle"></button>
@@ -254,37 +275,47 @@
 
     /* insert into the html element after the body tag */
     document.body.insertAdjacentHTML('afterend', barhtml);
+    const barContainer = document.body.nextElementSibling;
+    const titleButton = barContainer.querySelector('.marketing-assessments-bar-title');
+    if (titleButton) {
+      titleButton.textContent = document.title;
+    }
 
-    let mabar_loaded = new Event('mabar_loaded');
+    const mabar_loaded = new Event('mabar_loaded');
     document.dispatchEvent(mabar_loaded);
+    return barContainer;
   }
 
   // Read fixed elements while layout is clean, then apply all DOM/style writes together.
   const initialFixed = findTopFixedElements();
   document.body.classList.add('marketing-assessments-bar-enabled');
-  mabar_load();
+  const barContainer = mabar_load();
   applyFixedElementShift(initialFixed);
 
-  const mabarToggleButton = document.querySelector('.marketing-assessments-bar-toggle');
-  mabarToggleButton.addEventListener('click', toggleMABar);
+  if (barContainer) {
+    barContainer.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button || !barContainer.contains(button)) {
+        return;
+      }
+      if (button.classList.contains('marketing-assessments-bar-toggle')) {
+        toggleMABar();
+      } else if (button.classList.contains('mabar-facebook-search')) {
+        mabarGetFaceBookSearchHref();
+      } else if (button.classList.contains('mabar-google-nap-search')) {
+        mabarGetGoogleNAPSearchHref();
+      } else if (button.classList.contains('marketing-assessments-bar-title')) {
+        navigator.clipboard.writeText(document.title);
+      } else if (button.classList.contains('marketing-assessments-bar-images')) {
+        toggleImagesWithoutAlt();
+      }
+    });
+  }
 
   // keyboard shortcut ctrl+alt+m
   document.addEventListener('keydown', (event) => {
     if (event.ctrlKey && event.altKey && event.key === 'm') {
       toggleMABar();
     }
-  });
-
-  document.querySelector('.mabar-facebook-search').addEventListener('click', mabarGetFaceBookSearchHref);
-  document.querySelector('.mabar-google-nap-search').addEventListener('click', mabarGetGoogleNAPSearchHref);
-
-  document.querySelector('.marketing-assessments-bar-title').addEventListener('click', () => {
-    navigator.clipboard.writeText(document.title);
-  });
-
-  document.querySelector('.marketing-assessments-bar-images').addEventListener('click', () => {
-    imagesWithoutAltText.forEach((image) => {
-      image.classList.toggle('assessment-image-missing-alt');
-    });
   });
 })();
