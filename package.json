@@ -1,0 +1,12 @@
+{
+  "name": "assessment-toolbar",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Marketing Assessments Chrome extension (Manifest V3) — zero-dependency verification & packaging scripts",
+  "scripts": {
+    "verify": "node scripts/verify.mjs",
+    "test": "node scripts/verify.mjs",
+    "verify:browser": "node scripts/verify-browser.mjs",
+    "pack": "node scripts/pack.mjs"
+  }
+}
