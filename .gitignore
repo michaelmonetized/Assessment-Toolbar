@@ -1,3 +1,23 @@
 .anima
-.env
 .DS_Store
+
+# Secrets & local env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Build, packaging & tool artifacts
+dist/
+build/
+coverage/
+node_modules/
+test-results/
+playwright-report/
+.playwright-mcp/
+.cache/
+*.zip
+*.crx
+*.log
